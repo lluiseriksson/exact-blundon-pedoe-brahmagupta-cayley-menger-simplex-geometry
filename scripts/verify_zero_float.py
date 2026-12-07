@@ -83,7 +83,9 @@ def verify_section2_blundon_gerretsen_kooi() -> dict[str, Any]:
     # 1. Euler-Chapple SOS
     assert sp.expand(a * b * c - 8 * x * y * z - (x * (y - z) ** 2 + y * (z - x) ** 2 + z * (x - y) ** 2)) == 0
 
-    # 2. Gerretsen lower = exact Schur degree-3 in (x, y, z)
+    # 2. Schur degree-3 ordered decomposition & Gerretsen lower = exact Schur degree-3 in (x, y, z)
+    u_s, v_s, w_s = sp.symbols("u_s v_s w_s", real=True)
+    assert sp.expand(schur3(u_s, v_s, w_s) - ((u_s - v_s) ** 2 * (u_s + v_s - w_s) + w_s * (u_s - w_s) * (v_s - w_s))) == 0
     assert sp.expand(s**3 - (4 * a * b * c - 5 * x * y * z) - schur3(x, y, z)) == 0
 
     # 3. Gerretsen upper = sum x^4 (y - z)^2 + 2 * Schur3(xy, yz, zx)
@@ -108,8 +110,9 @@ def verify_section2_blundon_gerretsen_kooi() -> dict[str, Any]:
     assert sp.expand((2 * (R - 2 * r) * (R - r)) ** 2 - 4 * R * (R - 2 * r) ** 3 - (2 * r * (R - 2 * r)) ** 2) == 0
     # Kooi beats Gerretsen upper: 2*(2*R - r)*(4*R^2 + 4*R*r + 3*r^2) - R*(4*R + r)^2 = 3*r^2*(R - 2*r)
     assert sp.expand(2 * (2 * R - r) * (4 * R**2 + 4 * R * r + 3 * r**2) - R * (4 * R + r) ** 2 - 3 * r**2 * (R - 2 * r)) == 0
-    # Blundon upper beats Kooi: exact perfect square (r*(R - 2*r)*(4*R + r))^2
+    # Blundon upper beats Kooi: unsquared sign certificate + exact degree-6 perfect square (r*(R - 2*r)*(4*R + r))^2
     kooi_center = R * (4 * R + r) ** 2 - 2 * (2 * R - r) * (2 * R**2 + 10 * R * r - r**2)
+    assert sp.expand(kooi_center - (R - 2 * r) * (8 * (R - 2 * r) ** 2 + 20 * r * (R - 2 * r) + 9 * r**2)) == 0
     assert sp.expand(kooi_center**2 - 16 * (2 * R - r) ** 2 * R * (R - 2 * r) ** 3 - (r * (R - 2 * r) * (4 * R + r)) ** 2) == 0
 
     # Concrete scalene witness (a, b, c) = (13, 14, 15) -> Ravi (x, y, z) = (8, 7, 6)
@@ -117,7 +120,11 @@ def verify_section2_blundon_gerretsen_kooi() -> dict[str, Any]:
     s_w, r_w, R_w = sp.Integer(21), sp.Integer(4), sp.Rational(65, 8)
     g_lo = 16 * R_w * r_w - 5 * r_w**2
     g_up = 4 * R_w**2 + 4 * R_w * r_w + 3 * r_w**2
-    kooi_w = sp.Rational(R_w * (4 * R_w + r_w) ** 2, 2 * (2 * R_w - r_w))
+    # Kooi numerator R*(4R+r)^2 = (65/8)*(73/2)^2 = 346385/32; denominator 2*(2R-r) = 49/2 => exact integer ratio 346385 / (16 * 49) = 346385 / 784
+    kooi_num_int = 65 * 73**2
+    kooi_den_int = 16 * 49
+    kooi_w = sp.Rational(kooi_num_int, kooi_den_int)
+    assert sp.expand(kooi_w * 2 * (2 * R_w - r_w) - R_w * (4 * R_w + r_w) ** 2) == 0
     assert g_lo == sp.Integer(440)
     assert s_w**2 == sp.Integer(441)
     assert g_lo < s_w**2 < kooi_w < g_up
@@ -202,15 +209,31 @@ def verify_section4_brahmagupta_bretschneider_parameshvara() -> dict[str, Any]:
     uv_im = ui * vr - ur * vi
     assert sp.expand(u2 * v2 - uv_re**2 - uv_im**2) == 0
 
-    # Stereographic unit circle Parameshvara identity (zero division, cleared by (w1*w2*w3*w4)^2)
+    # Stereographic unit circle Ptolemy defect == 0 and Parameshvara shoelace bridge (zero division)
     t1, t2, t3, t4 = sp.symbols("t1 t2 t3 t4", real=True)
     w1, w2, w3, w4 = 1 + t1**2, 1 + t2**2, 1 + t3**2, 1 + t4**2
     assert sp.expand((t3 - t1) * (t4 - t2) - ((t2 - t1) * (t4 - t3) + (t3 - t2) * (t4 - t1))) == 0
+    cx1, cy1 = (1 - t1**2) * w2 * w3 * w4, 2 * t1 * w2 * w3 * w4
+    cx2, cy2 = (1 - t2**2) * w1 * w3 * w4, 2 * t2 * w1 * w3 * w4
+    cx3, cy3 = (1 - t3**2) * w1 * w2 * w4, 2 * t3 * w1 * w2 * w4
+    cx4, cy4 = (1 - t4**2) * w1 * w2 * w3, 2 * t4 * w1 * w2 * w3
+    ur_c = (cx1 - cx2) * (cx3 - cx4) - (cy1 - cy2) * (cy3 - cy4)
+    ui_c = (cx1 - cx2) * (cy3 - cy4) + (cy1 - cy2) * (cx3 - cx4)
+    vr_c = (cx1 - cx4) * (cx2 - cx3) - (cy1 - cy4) * (cy2 - cy3)
+    vi_c = (cx1 - cx4) * (cy2 - cy3) + (cy1 - cy4) * (cx2 - cx3)
+    assert sp.expand(ui_c * vr_c - ur_c * vi_c) == 0
+    K2_shoelace = (
+        ((1 - t1**2) * (2 * t2) - (2 * t1) * (1 - t2**2)) * w3 * w4
+        + ((1 - t2**2) * (2 * t3) - (2 * t2) * (1 - t3**2)) * w4 * w1
+        + ((1 - t3**2) * (2 * t4) - (2 * t3) * (1 - t4**2)) * w1 * w2
+        + ((1 - t4**2) * (2 * t1) - (2 * t4) * (1 - t1**2)) * w2 * w3
+    )
     K2_num = -4 * (t1 - t3) * (t2 - t4) * (t1 * t2 * t3 - t1 * t2 * t4 + t1 * t3 * t4 + t1 - t2 * t3 * t4 - t2 + t3 - t4)
+    assert sp.expand(K2_shoelace - K2_num) == 0
     f1 = w4 * (t2 - t1) * (t3 - t2) + w2 * (t4 - t3) * (t4 - t1)
     f2 = (t2 - t1) * (t4 - t3) + (t3 - t2) * (t4 - t1)
     f3 = w3 * (t2 - t1) * (t4 - t1) + w1 * (t3 - t2) * (t4 - t3)
-    assert sp.expand(4 * K2_num**2 - 64 * f1 * f2 * f3) == 0
+    assert sp.expand(4 * K2_shoelace**2 - 64 * f1 * f2 * f3) == 0
 
     # Cyclic quadrilateral isoperimetric (X1+X2+X3+X4)^4 - 256*X1*X2*X3*X4 exact 3-term SOS
     X1, X2, X3, X4 = sp.symbols("X1 X2 X3 X4", nonnegative=True)
@@ -316,9 +339,24 @@ def verify_section6_gram_and_negative_type() -> dict[str, Any]:
         rhs = -2 * sum(ws[i] * xs[i] for i in range(N)) ** 2
         assert sp.expand(lhs - rhs) == 0
 
+    # All-N circumradius-to-edge-sum bound concrete exact verification (Theorem 25, N=4 disc of radius^2 = 25)
+    disc_pts = [(3, 4), (-3, 4), (-4, -3), (5, 0)]
+    cx, cy, R2 = 0, 0, 25
+    assert all((px - cx) ** 2 + (py - cy) ** 2 <= R2 for px, py in disc_pts)
+    N_d = len(disc_pts)
+    pair_sum = sum(
+        (disc_pts[i][0] - disc_pts[j][0]) ** 2 + (disc_pts[i][1] - disc_pts[j][1]) ** 2
+        for i in range(N_d)
+        for j in range(i + 1, N_d)
+    )
+    Sx_d = sum(p[0] for p in disc_pts)
+    Sy_d = sum(p[1] for p in disc_pts)
+    assert pair_sum + (N_d * cx - Sx_d) ** 2 + (N_d * cy - Sy_d) ** 2 == N_d**2 * R2
+
     return {
         "cayley_menger_gram_dims_verified": [1, 2, 3],
         "negative_type_N_range": [2, 3, 4, 5, 6],
+        "circumradius_bound_exact": True,
     }
 
 

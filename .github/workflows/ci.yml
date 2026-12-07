@@ -18,21 +18,27 @@ jobs:
       - name: Build Lean 4.36.0 standalone formalization and programmatically audit 26/26 core axioms
         working-directory: lean
         run: |
+          set -euo pipefail
           lake build
           lake env lean AuditAxioms.lean | tee axioms.log
           python3 -c '
           import re, pathlib
+          src = pathlib.Path("BlundonPedoeCayleyMengerGeometry.lean").read_text(encoding="utf-8")
+          expected = set(re.findall(r"^theorem\s+(\w+)", src, re.M))
+          assert len(expected) == 26, f"Expected 26 public theorems in source, got {len(expected)}"
           log = pathlib.Path("axioms.log").read_text(encoding="utf-8")
           assert "sorryAx" not in log, "Found sorryAx!"
-          blocks = re.findall(r"^\x27BlundonPedoeCayleyMengerGeometry\.\w+\x27 (?:depends on axioms: \[[^\]]*\]|does not depend on any axioms)", log, re.M)
-          assert len(blocks) == 26, f"Expected 26 audited theorems, got {len(blocks)}"
+          matches = re.findall(r"^\x27BlundonPedoeCayleyMengerGeometry\.(\w+)\x27 (depends on axioms: \[[^\]]*\]|does not depend on any axioms)", log, re.M)
+          audited = [name for name, _ in matches]
+          assert len(audited) == 26 and len(set(audited)) == 26, f"Expected 26 distinct audited theorems, got {len(audited)} ({len(set(audited))} distinct)"
+          assert set(audited) == expected, f"Audit/source mismatch: missing={expected - set(audited)}, extra={set(audited) - expected}"
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          for b in blocks:
-              m = re.search(r"\[([^\]]*)\]", b)
+          for name, body in matches:
+              m = re.search(r"\[([^\]]*)\]", body)
               if m:
                   used = {x.strip() for x in m.group(1).split(",") if x.strip()}
-                  assert used <= allowed, f"Non-core axioms in {b}: {used - allowed}"
-          print("AXIOM_AUDIT_26_OF_26_CORE_ONLY_VERIFIED")
+                  assert used <= allowed, f"Non-core axioms in {name}: {used - allowed}"
+          print("AXIOM_AUDIT_26_OF_26_DISTINCT_SOURCE_MATCHED_CORE_ONLY_VERIFIED")
           '
 
   python-verify:

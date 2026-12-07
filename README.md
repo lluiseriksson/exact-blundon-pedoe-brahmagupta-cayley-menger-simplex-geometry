@@ -5,7 +5,7 @@
 
 ## Overview
 
-This repository provides a unified, division-free algebraic-deficit architecture across five pillars of classical Euclidean triangle, cyclic quadrilateral, and metric simplex geometry, with every inequality certified via explicit exact sum-of-squares (SOS), Schur-polynomial, or cofactor-determinant identities over $\mathbb{Z}$ (lifting directly to $\mathbb{R}$ by homogeneity and density of $\mathbb{Q}$):
+This repository provides a unified, division-free algebraic-deficit architecture across five pillars of classical Euclidean triangle, cyclic quadrilateral, and metric simplex geometry, with every inequality certified via explicit exact sum-of-squares (SOS), Schur-polynomial, or cofactor-determinant identities over $\mathbb{Z}$ (whose polynomial identities and explicit SOS/positive-factor decompositions hold identically over $\mathbb{R}$):
 
 1. **Five-Level $R$–$r$–$s$ Triangle Envelope (Theorems 1–7):**
    - Euler–Chapple (`R >= 2r`) Ravi SOS with exact equilateral biconditional (`euler_chapple_ravi_sos`).

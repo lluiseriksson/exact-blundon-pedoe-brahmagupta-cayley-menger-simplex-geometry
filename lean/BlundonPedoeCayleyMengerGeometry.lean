@@ -284,42 +284,62 @@ theorem blundon_fundamental_discriminant_square (x y z : Int) (hs : 0 < x + y + 
 /-- **Theorem 6** (`blundon_lower_beats_gerretsen_lower`):
     Exact cleared perfect-square dominance of Blundon's lower bound over Gerretsen's lower bound
     for `R ≥ 2*r > 0`:
-    `(2*(R - 2*r)*(R - r))^2 - 4*R*(R - 2*r)^3 = (2*r*(R - 2*r))^2 ≥ 0`,
-    strictly positive whenever `R > 2*r`. -/
+    (i) `(2*(R - 2*r)*(R - r))^2 - 4*R*(R - 2*r)^3 = (2*r*(R - 2*r))^2 ≥ 0` (strict whenever `R > 2*r`);
+    (ii) Unsquared sign preservation: `2*r ≤ R → 0 ≤ 2*(R - 2*r)*(R - r)`. -/
 theorem blundon_lower_beats_gerretsen_lower (R r : Int) (hr : 0 < r) :
     (2 * (R - 2 * r) * (R - r)) ^ 2 - 4 * R * (R - 2 * r) ^ 3 = (2 * r * (R - 2 * r)) ^ 2 ∧
     4 * R * (R - 2 * r) ^ 3 ≤ (2 * (R - 2 * r) * (R - r)) ^ 2 ∧
-    (2 * r < R → 4 * R * (R - 2 * r) ^ 3 < (2 * (R - 2 * r) * (R - r)) ^ 2) := by
+    (2 * r < R → 4 * R * (R - 2 * r) ^ 3 < (2 * (R - 2 * r) * (R - r)) ^ 2) ∧
+    (2 * r ≤ R → 0 ≤ 2 * (R - 2 * r) * (R - r)) := by
   have hid : (2 * (R - 2 * r) * (R - r)) ^ 2 - 4 * R * (R - 2 * r) ^ 3 = (2 * r * (R - 2 * r)) ^ 2 := by grind
   have hnn : 0 ≤ (2 * r * (R - 2 * r)) ^ 2 := sq_nonneg_int _
-  refine ⟨hid, by omega, ?_⟩
-  intro hlt
-  have hpos : 0 < 2 * r * (R - 2 * r) := Int.mul_pos (by omega) (by omega)
-  have hsq : 0 < (2 * r * (R - 2 * r)) ^ 2 := pos_pow_int _ hpos 2
-  omega
+  refine ⟨hid, by omega, ?_, ?_⟩
+  · intro hlt
+    have hpos : 0 < 2 * r * (R - 2 * r) := Int.mul_pos (by omega) (by omega)
+    have hsq : 0 < (2 * r * (R - 2 * r)) ^ 2 := pos_pow_int _ hpos 2
+    omega
+  · intro hle
+    exact Int.mul_nonneg (by omega) (by omega)
 
 /-- **Theorem 7** (`kooi_sandwich_between_blundon_and_gerretsen`):
-    Simultaneous exact cleared dominance gaps completing the 5-level `R-r-s` envelope:
-    (i) Kooi (1958) beats Gerretsen upper: `2*(2*R - r)*(4*R^2 + 4*R*r + 3*r^2) - R*(4*R + r)^2 = 3*r^2*(R - 2*r) ≥ 0`;
-    (ii) Blundon (1965) upper beats Kooi (1958) via a degree-6 perfect square:
-         `(R*(4*R + r)^2 - 2*(2*R - r)*(2*R^2 + 10*R*r - r^2))^2 - 16*(2*R - r)^2*R*(R - 2*r)^3
-          = (r*(R - 2*r)*(4*R + r))^2 ≥ 0`. -/
-theorem kooi_sandwich_between_blundon_and_gerretsen (R r : Int) (hE : 2 * r ≤ R) :
+    Simultaneous exact cleared dominance gaps and unsquared sign preservation completing the
+    5-level `R-r-s` envelope for `R ≥ 2*r > 0`:
+    (i) Denominator positivity `0 < 2*R - r` and Kooi beats Gerretsen upper:
+        `2*(2*R - r)*(4*R^2 + 4*R*r + 3*r^2) - R*(4*R + r)^2 = 3*r^2*(R - 2*r) ≥ 0`;
+    (ii) Exact unsquared Blundon-Kooi sign certificate:
+         `R*(4*R + r)^2 - 2*(2*R - r)*(2*R^2 + 10*R*r - r^2)
+          = (R - 2*r)*(8*(R - 2*r)^2 + 20*r*(R - 2*r) + 9*r^2) ≥ 0`;
+    (iii) Blundon (1965) upper beats Kooi (1958) via a degree-6 perfect square:
+          `(R*(4*R + r)^2 - 2*(2*R - r)*(2*R^2 + 10*R*r - r^2))^2 - 16*(2*R - r)^2*R*(R - 2*r)^3
+           = (r*(R - 2*r)*(4*R + r))^2 ≥ 0`. -/
+theorem kooi_sandwich_between_blundon_and_gerretsen (R r : Int) (hr : 0 < r) (hE : 2 * r ≤ R) :
+    0 < 2 * R - r ∧
     2 * (2 * R - r) * (4 * R ^ 2 + 4 * R * r + 3 * r ^ 2) - R * (4 * R + r) ^ 2 = 3 * r ^ 2 * (R - 2 * r) ∧
     R * (4 * R + r) ^ 2 ≤ 2 * (2 * R - r) * (4 * R ^ 2 + 4 * R * r + 3 * r ^ 2) ∧
+    R * (4 * R + r) ^ 2 - 2 * (2 * R - r) * (2 * R ^ 2 + 10 * R * r - r ^ 2)
+      = (R - 2 * r) * (8 * (R - 2 * r) ^ 2 + 20 * r * (R - 2 * r) + 9 * r ^ 2) ∧
+    0 ≤ R * (4 * R + r) ^ 2 - 2 * (2 * R - r) * (2 * R ^ 2 + 10 * R * r - r ^ 2) ∧
     (R * (4 * R + r) ^ 2 - 2 * (2 * R - r) * (2 * R ^ 2 + 10 * R * r - r ^ 2)) ^ 2
         - 16 * (2 * R - r) ^ 2 * R * (R - 2 * r) ^ 3
       = (r * (R - 2 * r) * (4 * R + r)) ^ 2 ∧
     16 * (2 * R - r) ^ 2 * R * (R - 2 * r) ^ 3
       ≤ (R * (4 * R + r) ^ 2 - 2 * (2 * R - r) * (2 * R ^ 2 + 10 * R * r - r ^ 2)) ^ 2 := by
+  have hden : 0 < 2 * R - r := by omega
   have hid1 : 2 * (2 * R - r) * (4 * R ^ 2 + 4 * R * r + 3 * r ^ 2) - R * (4 * R + r) ^ 2
       = 3 * r ^ 2 * (R - 2 * r) := by grind
   have hnn1 : 0 ≤ 3 * r ^ 2 * (R - 2 * r) := Int.mul_nonneg (Int.mul_nonneg (by omega) (sq_nonneg_int _)) (by omega)
+  have hid_num : R * (4 * R + r) ^ 2 - 2 * (2 * R - r) * (2 * R ^ 2 + 10 * R * r - r ^ 2)
+      = (R - 2 * r) * (8 * (R - 2 * r) ^ 2 + 20 * r * (R - 2 * r) + 9 * r ^ 2) := by grind
+  have hq1 : 0 ≤ 8 * (R - 2 * r) ^ 2 := Int.mul_nonneg (by omega) (sq_nonneg_int _)
+  have hq2 : 0 ≤ 20 * r * (R - 2 * r) := Int.mul_nonneg (by omega) (by omega)
+  have hq3 : 0 ≤ 9 * r ^ 2 := Int.mul_nonneg (by omega) (sq_nonneg_int _)
+  have hnn_num : 0 ≤ (R - 2 * r) * (8 * (R - 2 * r) ^ 2 + 20 * r * (R - 2 * r) + 9 * r ^ 2) :=
+    Int.mul_nonneg (by omega) (by omega)
   have hid2 : (R * (4 * R + r) ^ 2 - 2 * (2 * R - r) * (2 * R ^ 2 + 10 * R * r - r ^ 2)) ^ 2
         - 16 * (2 * R - r) ^ 2 * R * (R - 2 * r) ^ 3
       = (r * (R - 2 * r) * (4 * R + r)) ^ 2 := by grind
   have hnn2 : 0 ≤ (r * (R - 2 * r) * (4 * R + r)) ^ 2 := sq_nonneg_int _
-  exact ⟨hid1, by omega, hid2, by omega⟩
+  exact ⟨hden, hid1, by omega, hid_num, by omega, hid2, by omega⟩
 
 -- ============================================================================
 -- SECTION 3: Neuberg-Pedoe Two-Triangle & Planar Centroid SOS (Theorems 8-12)
@@ -478,7 +498,7 @@ theorem brahmagupta_bretschneider_ptolemy_master_identity (a b c d p q : Int) :
     and cleared squared Ptolemy deficit: writing `u = (z₁-z₂)(z₃-z₄)` and `v = (z₁-z₄)(z₂-z₃)`,
     (i) `Re(w) = Re(u) + Re(v)` and `Im(w) = Im(u) + Im(v)` for `w = (z₁-z₃)(z₂-z₄)`;
     (ii) `4*|u|^2*|v|^2 - (|w|^2 - |u|^2 - |v|^2)^2 = 4*(Im(u * conj(v)))^2 ≥ 0`,
-         certifying `|w| ≤ |u| + |v|` with equality when `Im(u * conj(v)) = 0` (concyclicity/collinearity). -/
+         certifying `|w| ≤ |u| + |v|` with equality when `Im(u * conj(v)) = 0` and `Re(u * conj(v)) ≥ 0` (concyclicity/collinearity). -/
 theorem ptolemy_complex_identity_and_deficit (x₁ y₁ x₂ y₂ x₃ y₃ x₄ y₄ : Int) :
     let ur := (x₁ - x₂) * (x₃ - x₄) - (y₁ - y₂) * (y₃ - y₄);
     let ui := (x₁ - x₂) * (y₃ - y₄) + (y₁ - y₂) * (x₃ - x₄);
@@ -604,23 +624,40 @@ theorem ptolemy_rational_circle_equality (t₁ t₂ t₃ t₄ : Int) :
 
 /-- **Theorem 16** (`parameshvara_cyclic_circumradius_identity`):
     Exact cleared Parameshvara (c. 1430) circumradius identity `16*K^2*R^2 = (ab+cd)(ac+bd)(ad+bc)`
-    on the unit circle (`R = 1`) in rational stereographic parameters `(t₁, t₂, t₃, t₄)`:
-    `4 * K2_num^2 = 64 * f₁ * f₂ * f₃` (cleared by `(w₁*w₂*w₃*w₄)^2`). -/
+    on the unit circle (`R = 1`) in rational stereographic parameters `(t₁, t₂, t₃, t₄)`, bridged
+    directly from the cleared shoelace double-area `K2_shoelace` of the four unit-circle vertices
+    `z_k = ((1 - t_k^2), 2*t_k) / (1 + t_k^2)`:
+    (i) `K2_shoelace = K2_num`;
+    (ii) `4 * K2_shoelace^2 = 64 * f₁ * f₂ * f₃` (cleared by `(w₁*w₂*w₃*w₄)^2`). -/
 theorem parameshvara_cyclic_circumradius_identity (t₁ t₂ t₃ t₄ : Int) :
     let w₁ := 1 + t₁ ^ 2; let w₂ := 1 + t₂ ^ 2; let w₃ := 1 + t₃ ^ 2; let w₄ := 1 + t₄ ^ 2;
+    let K2_shoelace :=
+        ((1 - t₁ ^ 2) * (2 * t₂) - (2 * t₁) * (1 - t₂ ^ 2)) * w₃ * w₄
+        + ((1 - t₂ ^ 2) * (2 * t₃) - (2 * t₂) * (1 - t₃ ^ 2)) * w₄ * w₁
+        + ((1 - t₃ ^ 2) * (2 * t₄) - (2 * t₃) * (1 - t₄ ^ 2)) * w₁ * w₂
+        + ((1 - t₄ ^ 2) * (2 * t₁) - (2 * t₄) * (1 - t₁ ^ 2)) * w₂ * w₃;
     let K2_num := -4 * (t₁ - t₃) * (t₂ - t₄)
         * (t₁ * t₂ * t₃ - t₁ * t₂ * t₄ + t₁ * t₃ * t₄ + t₁ - t₂ * t₃ * t₄ - t₂ + t₃ - t₄);
     let f₁ := w₄ * (t₂ - t₁) * (t₃ - t₂) + w₂ * (t₄ - t₃) * (t₄ - t₁);
     let f₂ := (t₂ - t₁) * (t₄ - t₃) + (t₃ - t₂) * (t₄ - t₁);
     let f₃ := w₃ * (t₂ - t₁) * (t₄ - t₁) + w₁ * (t₃ - t₂) * (t₄ - t₃);
-    4 * K2_num ^ 2 = 64 * f₁ * f₂ * f₃ := by
+    K2_shoelace = K2_num ∧
+    4 * K2_shoelace ^ 2 = 64 * f₁ * f₂ * f₃ := by
   dsimp only
+  have hshoe :
+      ((1 - t₁ ^ 2) * (2 * t₂) - (2 * t₁) * (1 - t₂ ^ 2)) * (1 + t₃ ^ 2) * (1 + t₄ ^ 2)
+      + ((1 - t₂ ^ 2) * (2 * t₃) - (2 * t₂) * (1 - t₃ ^ 2)) * (1 + t₄ ^ 2) * (1 + t₁ ^ 2)
+      + ((1 - t₃ ^ 2) * (2 * t₄) - (2 * t₃) * (1 - t₄ ^ 2)) * (1 + t₁ ^ 2) * (1 + t₂ ^ 2)
+      + ((1 - t₄ ^ 2) * (2 * t₁) - (2 * t₄) * (1 - t₁ ^ 2)) * (1 + t₂ ^ 2) * (1 + t₃ ^ 2)
+      = -4 * (t₁ - t₃) * (t₂ - t₄)
+          * (t₁ * t₂ * t₃ - t₁ * t₂ * t₄ + t₁ * t₃ * t₄ + t₁ - t₂ * t₃ * t₄ - t₂ + t₃ - t₄) := by grind
   have hf1 : (1 + t₄ ^ 2) * (t₂ - t₁) * (t₃ - t₂) + (1 + t₂ ^ 2) * (t₄ - t₃) * (t₄ - t₁)
       = (t₂ - t₄) * (t₁ * t₂ * t₃ - t₁ * t₂ * t₄ + t₁ * t₃ * t₄ + t₁ - t₂ * t₃ * t₄ - t₂ + t₃ - t₄) := by grind
   have hf2 : (t₂ - t₁) * (t₄ - t₃) + (t₃ - t₂) * (t₄ - t₁) = (t₃ - t₁) * (t₄ - t₂) := by grind
   have hf3 : (1 + t₃ ^ 2) * (t₂ - t₁) * (t₄ - t₁) + (1 + t₁ ^ 2) * (t₃ - t₂) * (t₄ - t₃)
       = (t₁ - t₃) * (t₁ * t₂ * t₃ - t₁ * t₂ * t₄ + t₁ * t₃ * t₄ + t₁ - t₂ * t₃ * t₄ - t₂ + t₃ - t₄) := by grind
-  rw [hf1, hf2, hf3]; grind
+  refine ⟨hshoe, ?_⟩
+  rw [hshoe, hf1, hf2, hf3]; grind
 
 /-- **Theorem 17** (`cyclic_quadrilateral_isoperimetric_square_max`):
     Exact 4-variable cyclic quadrilateral isoperimetric SOS deficit (setting `X_i = 2*(s - side_i) ≥ 0`
@@ -628,14 +665,15 @@ theorem parameshvara_cyclic_circumradius_identity (t₁ t₂ t₃ t₄ : Int) :
     `(X₁ + X₂ + X₃ + X₄)^4 - 256*X₁*X₂*X₃*X₄
      = (X₁ + X₂ - X₃ - X₄)^2 * ((X₁ + X₂ + X₃ + X₄)^2 + 4*(X₁ + X₂)*(X₃ + X₄))
        + 16*(X₁ - X₂)^2*(X₃ + X₄)^2 + 64*X₁*X₂*(X₃ - X₄)^2 ≥ 0`,
-    certifying `16*K ≤ (a + b + c + d)^2` (attained uniquely by the square `X₁ = X₂ = X₃ = X₄`). -/
+    certifying `16*K ≤ (a + b + c + d)^2` with exact biconditional equality iff `X₁ = X₂ ∧ X₂ = X₃ ∧ X₃ = X₄`. -/
 theorem cyclic_quadrilateral_isoperimetric_square_max (X₁ X₂ X₃ X₄ : Int)
     (h1 : 0 ≤ X₁) (h2 : 0 ≤ X₂) (h3 : 0 ≤ X₃) (h4 : 0 ≤ X₄) :
     (X₁ + X₂ + X₃ + X₄) ^ 4 - 256 * X₁ * X₂ * X₃ * X₄
       = (X₁ + X₂ - X₃ - X₄) ^ 2 * ((X₁ + X₂ + X₃ + X₄) ^ 2 + 4 * (X₁ + X₂) * (X₃ + X₄))
         + 16 * (X₁ - X₂) ^ 2 * (X₃ + X₄) ^ 2
         + 64 * X₁ * X₂ * (X₃ - X₄) ^ 2 ∧
-    256 * X₁ * X₂ * X₃ * X₄ ≤ (X₁ + X₂ + X₃ + X₄) ^ 4 := by
+    256 * X₁ * X₂ * X₃ * X₄ ≤ (X₁ + X₂ + X₃ + X₄) ^ 4 ∧
+    ((X₁ + X₂ + X₃ + X₄) ^ 4 = 256 * X₁ * X₂ * X₃ * X₄ ↔ X₁ = X₂ ∧ X₂ = X₃ ∧ X₃ = X₄) := by
   have hid : (X₁ + X₂ + X₃ + X₄) ^ 4 - 256 * X₁ * X₂ * X₃ * X₄
       = (X₁ + X₂ - X₃ - X₄) ^ 2 * ((X₁ + X₂ + X₃ + X₄) ^ 2 + 4 * (X₁ + X₂) * (X₃ + X₄))
         + 16 * (X₁ - X₂) ^ 2 * (X₃ + X₄) ^ 2
@@ -649,7 +687,47 @@ theorem cyclic_quadrilateral_isoperimetric_square_max (X₁ X₂ X₃ X₄ : Int
     Int.mul_nonneg (Int.mul_nonneg (by omega) (sq_nonneg_int _)) (sq_nonneg_int _)
   have ht3 : 0 ≤ 64 * X₁ * X₂ * (X₃ - X₄) ^ 2 :=
     Int.mul_nonneg (Int.mul_nonneg (Int.mul_nonneg (by omega) h1) h2) (sq_nonneg_int _)
-  exact ⟨hid, by omega⟩
+  refine ⟨hid, by omega, ?_⟩
+  constructor
+  · intro heq
+    have hz1 : (X₁ + X₂ - X₃ - X₄) ^ 2 * ((X₁ + X₂ + X₃ + X₄) ^ 2 + 4 * (X₁ + X₂) * (X₃ + X₄)) = 0 := by omega
+    have hz2 : 16 * (X₁ - X₂) ^ 2 * (X₃ + X₄) ^ 2 = 0 := by omega
+    have hz3 : 64 * X₁ * X₂ * (X₃ - X₄) ^ 2 = 0 := by omega
+    by_cases hsum0 : X₁ + X₂ + X₃ + X₄ = 0
+    · omega
+    · have hsum_pos : 0 < X₁ + X₂ + X₃ + X₄ := by omega
+      have hfac_pos : 0 < (X₁ + X₂ + X₃ + X₄) ^ 2 + 4 * (X₁ + X₂) * (X₃ + X₄) := by
+        have ha : 0 < (X₁ + X₂ + X₃ + X₄) ^ 2 := pos_pow_int _ hsum_pos 2
+        have hb := Int.mul_nonneg (by omega : 0 ≤ 4 * (X₁ + X₂)) (by omega : 0 ≤ X₃ + X₄)
+        omega
+      have hsq1 : (X₁ + X₂ - X₃ - X₄) ^ 2 = 0 := by
+        by_cases h0 : (X₁ + X₂ - X₃ - X₄) ^ 2 = 0
+        · exact h0
+        · have hpos : 0 < (X₁ + X₂ - X₃ - X₄) ^ 2 := by have := sq_nonneg_int (X₁ + X₂ - X₃ - X₄); omega
+          have := Int.mul_pos hpos hfac_pos; omega
+      have hbal : X₁ + X₂ = X₃ + X₄ := by
+        have e := sq_eq_zero_int hsq1; omega
+      have h34_pos : 0 < X₃ + X₄ := by omega
+      have h34_sq : 0 < (X₃ + X₄) ^ 2 := pos_pow_int _ h34_pos 2
+      have hsq2 : (X₁ - X₂) ^ 2 = 0 := by
+        by_cases h0 : (X₁ - X₂) ^ 2 = 0
+        · exact h0
+        · have hpos : 0 < 16 * (X₁ - X₂) ^ 2 := by
+            have hp : 0 < (X₁ - X₂) ^ 2 := by have := sq_nonneg_int (X₁ - X₂); omega
+            omega
+          have := Int.mul_pos hpos h34_sq; omega
+      have h12 : X₁ = X₂ := by have e := sq_eq_zero_int hsq2; omega
+      have h1_pos : 0 < X₁ := by omega
+      have h2_pos : 0 < X₂ := by omega
+      have h64_pos : 0 < 64 * X₁ * X₂ := Int.mul_pos (by omega) h2_pos
+      have hsq3 : (X₃ - X₄) ^ 2 = 0 := by
+        by_cases h0 : (X₃ - X₄) ^ 2 = 0
+        · exact h0
+        · have hpos : 0 < (X₃ - X₄) ^ 2 := by have := sq_nonneg_int (X₃ - X₄); omega
+          have := Int.mul_pos h64_pos hpos; omega
+      have h34 : X₃ = X₄ := by have e := sq_eq_zero_int hsq3; omega
+      omega
+  · rintro ⟨rfl, rfl, rfl⟩; grind
 
 -- ============================================================================
 -- SECTION 5: Cayley-Menger 2D/3D Determinants, Disphenoid Isoperimetric
@@ -734,7 +812,7 @@ theorem cayley_menger_3d_disphenoid_volume (A B C : Int) :
     `2*((X + Y + Z)^3 - 27*X*Y*Z)
      = (X + Y + Z)*((X - Y)^2 + (Y - Z)^2 + (Z - X)^2)
        + 6*(Z*(X - Y)^2 + X*(Y - Z)^2 + Y*(Z - X)^2) ≥ 0`
-    for all `X, Y, Z ≥ 0`, with exact biconditional equality iff `X = Y ∧ Y = Z` for `X, Y, Z > 0`. -/
+    for all `X, Y, Z ≥ 0`, with exact biconditional equality iff `X = Y ∧ Y = Z` whenever `0 < X + Y + Z`. -/
 theorem cubic_amgm_exact_sos_deficit (X Y Z : Int) (hX : 0 ≤ X) (hY : 0 ≤ Y) (hZ : 0 ≤ Z) :
     2 * ((X + Y + Z) ^ 3 - 27 * X * Y * Z)
       = (X + Y + Z) * ((X - Y) ^ 2 + (Y - Z) ^ 2 + (Z - X) ^ 2)
