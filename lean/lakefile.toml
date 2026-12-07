@@ -1,0 +1,7 @@
+name = "BlundonPedoeCayleyMengerGeometry"
+version = "1.0.0"
+defaultTargets = ["BlundonPedoeCayleyMengerGeometry"]
+
+[[lean_lib]]
+name = "BlundonPedoeCayleyMengerGeometry"
+moreLeanArgs = ["-DwarningAsError=true"]

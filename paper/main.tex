@@ -1,0 +1,591 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!70!black]{hyperref}
+
+\DeclareUrlCommand{\code}{\ttfamily\small}
+\DeclareUrlCommand{\codetbl}{\ttfamily\scriptsize}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\schur}{\operatorname{Schur}_3}
+\newcommand{\heron}{\operatorname{Heron}}
+\newcommand{\pedoe}{\operatorname{Pedoe}}
+\newcommand{\CM}{\mathrm{CM}}
+
+\title{\textbf{Exact Blundon--Gerretsen--Pedoe, Brahmagupta--Bretschneider--Parame\'svara, and Cayley--Menger Metric Simplex Geometry}\\[0.4em]
+\large Fundamental $R$--$r$--$s$ Cubic Discriminant Envelopes, Two-Triangle Neuberg--Pedoe SOS Factorizations, Cyclic-Quadrilateral Area \& Circumradius Deficits, Tartaglia--Euler Disphenoid and Orthocentric Tetrahedron Laws, and All-$N$ Gram--Cayley--Menger Distance-Matrix Deficits}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Classical Euclidean metric inequalities for triangles, cyclic quadrilaterals, and metric simplices are traditionally established using trigonometric identities, irrational radicals, or compactness arguments that obscure their exact algebraic deficits. We develop a unified, division-free algebraic-deficit architecture across five geometric pillars and machine-check all $26$ constituent theorems in standalone zero-Mathlib Lean~4.36.0 (\code{-DwarningAsError=true}, zero \code{sorry}, core axioms only), backed by an AST-audited zero-float SymPy and \code{pytest} verification suite.
+First, in Ravi variables $(x,y,z)$ we exhibit exact sum-of-squares (SOS) and degree-$3$ Schur certificates for the entire five-level $R$--$r$--$s$ triangle envelope: Euler--Chapple ($R \ge 2r$), Gerretsen's lower bound via $\schur(x,y,z)$, Gerretsen's upper bound via a dual quadratic-plus-$\schur(xy,yz,zx)$ identity, Blundon's fundamental cubic discriminant $s^3((x-y)(y-z)(z-x))^2 \ge 0$ (equality iff isosceles), and exact cleared dominance gaps connecting Blundon, Kooi, and Gerretsen---including the degree-$6$ perfect square $(r(R-2r)(4R+r))^2$ separating Blundon's upper bound from Kooi's bound.
+Second, we prove a two-square coordinate SOS identity for the Neuberg--Pedoe two-triangle inequality (equality iff directly similar), recover the quartic Weitzenb\"ock SOS on the equilateral slice, and establish the all-$N$ planar Leibniz--Apollonius centroid-moment identity.
+Third, we derive a universal polynomial master identity showing that the Brahmagupta-over-Bretschneider area excess equals exactly four times the squared Ptolemy deficit, prove complex planar and rational stereographic Ptolemy identities, establish a radical-free cleared Parame\'svara circumradius identity $4K_{2,\mathrm{num}}^2 = 64 f_1 f_2 f_3$, and certify the four-variable cyclic quadrilateral isoperimetric inequality via a three-term SOS.
+Fourth, via explicit $4\times 4$ and $5\times 5$ cofactor expansions we prove the $2$D Heron, $3$D Tartaglia--Euler disphenoid ($\det(\CM_3^{\mathrm{disp}})=4uvw=288V^2$), and orthocentric tetrahedron Cayley--Menger laws, together with an exact cubic AM--GM SOS certifying the disphenoid isoperimetric theorem $A_{\mathrm{tot}}^6 \ge 139{,}968 V^4$ (equality iff regular).
+Fifth, we prove the explicit Cayley--Menger--Gram determinant bridge $\det(\CM_n)=(-1)^{n+1}2^n\det(G_n)$ for $n\in\{1,2,3\}$, the all-$N$ Schoenberg--Menger negative-type identity, an all-$N$ circumradius-to-edge-sum bound, and an exact factorization $A_{\mathrm{tot}}^6 - 27(72V^2)^2 = \allowbreak 4p^6(p-q)^2(p+q)^2(16q^2-7p^2)\ge 0$ for the one-parameter disphenoid family $(q,q,p)$, pinpointing the unique regular isoperimetric minimum at $\tau=p/q=1$ in contrast to the volume maximum at $\tau=2/\sqrt{3}$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Blundon fundamental inequality; Gerretsen and Kooi bounds; Neuberg--Pedoe inequality; Brahmagupta--Bretschneider--Parame\'svara formulas; Cayley--Menger determinants; disphenoid isoperimetric inequality; Schoenberg negative type; Lean~4 formal verification.
+
+\section{Introduction}
+\label{sec:intro}
+
+The metric geometry of Euclidean triangles, quadrilaterals, and simplices rests on a tightly interwoven hierarchy of sharp polynomial inequalities \cite{Bottema1969,Mitrinovic1989,Fiedler2011}. For a plane triangle with side lengths $(a,b,c)$, semiperimeter $s=(a+b+c)/2$, area $\Delta$, circumradius $R$, and inradius $r$, Chapple \cite{Chapple1746} and Euler \cite{Euler1767} proved $d^2 = R(R-2r) \ge 0$, while Gerretsen \cite{Gerretsen1953}, Kooi \cite{Kooi1958}, and Blundon \cite{Blundon1965} determined progressively sharper quadratic, rational, and radical envelopes bounding $s^2$ as a function of $(R,r)$. In parallel, Pedoe \cite{Pedoe1943} discovered a symmetric bilinear inequality coupling two arbitrary triangles with equality exclusively under similarity; Brahmagupta \cite{Colebrooke1817}, Parame\'svara \cite{Gupta1977}, and Bretschneider \cite{Bretschneider1842} characterized the area and circumradius of cyclic and general quadrilaterals; and Cayley \cite{Cayley1841}, Menger \cite{Menger1928}, Schoenberg \cite{Schoenberg1935}, and Blumenthal \cite{Blumenthal1953} unified $n$-simplex volumes and Euclidean embeddability through bordered distance determinants and conditionally negative-definite quadratic forms.
+
+Although these results span more than two centuries of literature, standard textbook proofs rely on case-split trigonometry, square roots, or transcendental compactness arguments that conceal the exact algebraic deficit between left- and right-hand sides. In formal theorem proving---and especially in standalone kernel-level verification without large real-analysis libraries---eliminating divisions and radicals in favor of explicit sum-of-squares (SOS), Schur-polynomial, and cofactor-determinant identities achieves three simultaneous objectives:
+\begin{enumerate}
+  \item Every inequality becomes a \emph{constructive exact identity} whose nonnegative remainder explicitly classifies all equality cases (equilateral, isosceles, directly similar, concyclic, or regular configurations).
+  \item All theorems compile in a compact, standalone, zero-Mathlib Lean~4.36.0 module (\code{-DwarningAsError=true}, zero \code{sorry}, strictly core axioms \code{propext}, \code{Classical.choice}, \code{Quot.sound}), independently cross-checked by an AST-audited zero-float SymPy and \code{pytest} pipeline with zero division operators (\code{/} or \code{/=}).
+  \item By homogeneity of the underlying polynomial forms and density of $\mathbb{Q}$ in $\mathbb{R}$, every cleared integer identity lifts directly to real Euclidean geometry while separating kernel-certified algebra from classical coordinate interpretations (Section~\ref{sec:verification}).
+\end{enumerate}
+
+The paper is organized into five mathematical sections corresponding directly to Sections~2--6 of \code{lean/BlundonPedoeCayleyMengerGeometry.lean}: Section~\ref{sec:blundon} establishes the five-level $R$--$r$--$s$ triangle envelope (Theorems~1--7); Section~\ref{sec:pedoe} proves the Neuberg--Pedoe two-square SOS and all-$N$ centroid identity (Theorems~8--12); Section~\ref{sec:quad} develops the Brahmagupta--Bretschneider--Parame\'svara--Ptolemy quadrilateral framework (Theorems~13--17); Section~\ref{sec:cm} computes explicit $4\times 4$ and $5\times 5$ Cayley--Menger determinants for Heron, disphenoid, and orthocentric simplices together with the exact disphenoid isoperimetric law (Theorems~18--22); Section~\ref{sec:gram} bridges Cayley--Menger and Gram determinants, proves Schoenberg negative type and the all-$N$ circumradius bound, and analyzes the one-parameter disphenoid family $(q,q,p)$ (Theorems~23--26). Section~\ref{sec:verification} summarizes our dual verification architecture, explicit scope boundaries, and the complete $1{:}1$ theorem audit table (Table~\ref{tab:audit}).
+
+\section{The Five-Level \texorpdfstring{$R$--$r$--$s$}{R-r-s} Triangle Envelope}
+\label{sec:blundon}
+
+For any nondegenerate triangle with sides $(a,b,c)$, the Ravi substitution sets
+\begin{equation}
+  x = s - a, \qquad y = s - b, \qquad z = s - c,
+  \label{eq:ravi}
+\end{equation}
+so that $a = y+z$, $b = z+x$, $c = x+y$, and $s = x+y+z$ with $x,y,z > 0$. By Heron's formula $\Delta^2 = sxyz$, together with $\Delta = rs$ and $abc = 4R\Delta$, the classical radii become exact rational functions of $(x,y,z)$:
+\begin{equation}
+  r^2 = \frac{xyz}{s}, \qquad R = \frac{abc}{4\sqrt{sxyz}}, \qquad Rr = \frac{abc}{4s}, \qquad 4R^2 = \frac{a^2 b^2 c^2}{4sxyz}.
+  \label{eq:ravi_radii}
+\end{equation}
+Clearing positive denominators turns every classical $R$--$r$--$s$ inequality into a homogeneous symmetric polynomial identity in $(x,y,z)$. We define the degree-$3$ Schur polynomial
+\begin{equation}
+  \schur(u,v,w) := u(u-v)(u-w) + v(v-w)(v-u) + w(w-u)(w-v).
+  \label{eq:schur3}
+\end{equation}
+
+\begin{theorem}[Euler--Chapple Ravi SOS; Lean Thm~1]
+\label{thm:euler}
+(\code{euler_chapple_ravi_sos}) For all integers $x,y,z > 0$ with $a=y+z$, $b=z+x$, $c=x+y$,
+\begin{equation}
+  abc - 8xyz = x(y-z)^2 + y(z-x)^2 + z(x-y)^2 \ge 0,
+  \label{eq:euler_sos}
+\end{equation}
+with $abc = 8xyz$ if and only if $x = y = z$. Since $R/(2r) = abc/(8xyz)$ by \eqref{eq:ravi_radii}, this certifies Euler--Chapple's inequality $R \ge 2r$ with equality exclusively for equilateral triangles.
+\end{theorem}
+
+\begin{theorem}[Degree-$3$ Schur Nonnegativity; Lean Thm~2]
+\label{thm:schur3}
+(\code{schur_degree_three_nonneg}) For all $u,v,w \ge 0$, $\schur(u,v,w) \ge 0$.
+\end{theorem}
+\begin{proof}
+By complete $S_3$-symmetry of $\schur(u,v,w)$, permute $(u,v,w)$ into nonincreasing order $a \ge b \ge c \ge 0$. Then
+\[
+  \schur(a,b,c) = (a-b)^2(a+b-c) + c(a-c)(b-c) \ge 0,
+\]
+since $a+b-c \ge a \ge 0$, $a-c \ge 0$, and $b-c \ge 0$.
+\end{proof}
+
+\begin{theorem}[Gerretsen Lower \& Upper Dual Schur-SOS Identities; Lean Thms~3--4]
+\label{thm:gerretsen}
+For all $x,y,z \ge 0$ with $a=y+z$, $b=z+x$, $c=x+y$, $s=x+y+z$:
+\begin{enumerate}
+  \item (\code{gerretsen_lower_schur_identity}) Clearing $s^2 - (16Rr - 5r^2)$ by $s$ gives
+  \begin{equation}
+    s^3 - (4abc - 5xyz) = \schur(x,y,z) \ge 0.
+    \label{eq:gerretsen_lo}
+  \end{equation}
+  \item (\code{gerretsen_upper_dual_schur_sos}) Clearing $(4R^2 + 4Rr + 3r^2) - s^2$ by $4sxyz$ gives the exact dual Schur-SOS decomposition
+  \begin{align}
+    a^2 b^2 c^2 + 4abc\,xyz + 12 x^2 y^2 z^2 - 4s^3 xyz
+    &= x^4(y-z)^2 + y^4(z-x)^2 + z^4(x-y)^2 \nonumber\\
+    &\quad + 2\,\schur(xy,yz,zx) \ge 0.
+    \label{eq:gerretsen_up}
+  \end{align}
+\end{enumerate}
+\end{theorem}
+
+Gerretsen's bounds \cite{Gerretsen1953} $16Rr - 5r^2 \le s^2 \le 4R^2 + 4Rr + 3r^2$ are polynomial in $(R,r)$, whereas Blundon \cite{Blundon1965} observed that $(a,b,c)$ are the three positive roots of the cubic $t^3 - 2st^2 + (s^2 + 4Rr + r^2)t - 4Rrs = 0$, whose nonnegative discriminant yields the sharpest possible $(R,r)$-envelope for $s^2$:
+\begin{equation}
+  2R^2 + 10Rr - r^2 - 2(R-2r)\sqrt{R(R-2r)} \le s^2 \le 2R^2 + 10Rr - r^2 + 2(R-2r)\sqrt{R(R-2r)}.
+  \label{eq:blundon_radical}
+\end{equation}
+Equivalently, $\mathcal{B}(R,r,s) := -s^4 + 2(2R^2 + 10Rr - r^2)s^2 - r(4R+r)^3 \ge 0$. Clearing $\mathcal{B}$ by $4s^2 xyz$ reveals a single exact square.
+
+\begin{theorem}[Blundon Fundamental Cubic Discriminant Square; Lean Thm~5]
+\label{thm:blundon}
+(\code{blundon_fundamental_discriminant_square}) For all $x,y,z$ with $s = x+y+z > 0$ and $a=y+z$, $b=z+x$, $c=x+y$, define
+\[
+  B(x,y,z) := -4 s^6 xyz + (abc)^2 s^3 + 20 abc\,s^3 xyz - 8 s^3 x^2 y^2 z^2 - 4(abc + xyz)^3.
+\]
+Then identically
+\begin{equation}
+  B(x,y,z) = s^3 \bigl((x-y)(y-z)(z-x)\bigr)^2 \ge 0,
+  \label{eq:blundon_sq}
+\end{equation}
+with $B(x,y,z) = 0$ if and only if $x=y$, $y=z$, or $z=x$ (i.e., the triangle is isosceles).
+\end{theorem}
+
+Between Blundon's upper bound and Gerretsen's upper bound lies Kooi's \cite{Kooi1958} rational bound $s^2 \le \frac{R(4R+r)^2}{2(2R-r)}$. The next two theorems certify the exact algebraic dominance gaps across the full five-level hierarchy
+\begin{equation}
+  G_{\mathrm{lo}} \;\le\; B_{\mathrm{lo}} \;\le\; s^2 \;\le\; B_{\mathrm{up}} \;\le\; K_{\mathrm{up}} \;\le\; G_{\mathrm{up}}.
+  \label{eq:five_level}
+\end{equation}
+
+\begin{theorem}[Blundon Lower vs.\ Gerretsen Lower; Lean Thm~6]
+\label{thm:blundon_vs_g_lo}
+(\code{blundon_lower_beats_gerretsen_lower}) For all $R,r$ with $r > 0$,
+\begin{equation}
+  \bigl(2(R-2r)(R-r)\bigr)^2 - 4R(R-2r)^3 = \bigl(2r(R-2r)\bigr)^2 \ge 0,
+  \label{eq:blundon_lo_gap}
+\end{equation}
+with strict inequality whenever $R > 2r$. Since $B_{\mathrm{lo}} - G_{\mathrm{lo}} = 2(R-2r)(R-r) - 2(R-2r)\sqrt{R(R-2r)}$, identity \eqref{eq:blundon_lo_gap} proves $G_{\mathrm{lo}} \le B_{\mathrm{lo}}$ for all $R \ge 2r > 0$ (strict for $R > 2r$).
+\end{theorem}
+
+\begin{theorem}[Kooi Sandwich Between Blundon Upper and Gerretsen Upper; Lean Thm~7]
+\label{thm:kooi_sandwich}
+(\code{kooi_sandwich_between_blundon_and_gerretsen}) For all $R,r$ satisfying $R \ge 2r$:
+\begin{enumerate}
+  \item \emph{Kooi beats Gerretsen upper:}
+  \begin{equation}
+    2(2R-r)(4R^2 + 4Rr + 3r^2) - R(4R+r)^2 = 3r^2(R-2r) \ge 0.
+    \label{eq:kooi_vs_g_up}
+  \end{equation}
+  \item \emph{Blundon upper beats Kooi via a degree-$6$ perfect square:}
+  \begin{equation}
+    \bigl(R(4R+r)^2 - 2(2R-r)(2R^2+10Rr-r^2)\bigr)^2 - 16(2R-r)^2 R(R-2r)^3
+    = \bigl(r(R-2r)(4R+r)\bigr)^2 \ge 0.
+    \label{eq:blundon_up_vs_kooi}
+  \end{equation}
+\end{enumerate}
+For $R \ge 2r > 0$, $2R-r > 0$ and $R(4R+r)^2 - 2(2R-r)(2R^2+10Rr-r^2) = (R-2r)(8R^2 - 2Rr + 2r^2) \ge 0$, so taking square roots in \eqref{eq:blundon_up_vs_kooi} yields $B_{\mathrm{up}} \le K_{\mathrm{up}} \le G_{\mathrm{up}}$.
+\end{theorem}
+
+\section{Neuberg--Pedoe Two-Triangle and All-\texorpdfstring{$N$}{N} Centroid Geometry}
+\label{sec:pedoe}
+
+Writing squared side lengths $A=a^2$, $B=b^2$, $C=c^2$, define the Heron quadratic form and Neuberg--Pedoe bilinear invariant \cite{Pedoe1943}
+\begin{align}
+  \heron(A,B,C) &:= 2AB + 2BC + 2CA - A^2 - B^2 - C^2, \label{eq:heron_def}\\
+  \pedoe(A_1,B_1,C_1; A_2,B_2,C_2) &:= A_1(-A_2+B_2+C_2) + B_1(A_2-B_2+C_2) + C_1(A_2+B_2-C_2). \label{eq:pedoe_def}
+\end{align}
+
+\begin{theorem}[Dual Heron Factorizations \& Coordinate Shoelace; Lean Thms~8--9]
+\label{thm:heron}
+For all integers $x,y,z,A,B,C,c,p,q$:
+\begin{enumerate}
+  \item (\code{heron_ravi_factorization}) $\heron\bigl((y+z)^2,(z+x)^2,(x+y)^2\bigr) = 16(x+y+z)xyz$ and $\heron(A,B,C) = uv + vw + wu$, where $u=B+C-A$, $v=C+A-B$, $w=A+B-C$.
+  \item (\code{heron_coordinate_shoelace_identity}) Placing a triangle at $(0,0)$, $(c,0)$, $(p,q)$ gives squared side lengths $A=(p-c)^2+q^2$, $B=p^2+q^2$, $C=c^2$, and
+  \begin{equation}
+    \heron\bigl((p-c)^2+q^2,\; p^2+q^2,\; c^2\bigr) = 4c^2 q^2.
+    \label{eq:heron_coord}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Placing two arbitrary triangles $T_1, T_2$ in normalized base coordinates $T_i = \bigl((0,0),(c_i,0),(p_i,q_i)\bigr)$ collapses Pedoe's \cite{Pedoe1943} inequality into a two-term sum of squares.
+
+\begin{theorem}[Neuberg--Pedoe Two-Square Coordinate SOS; Lean Thm~10]
+\label{thm:pedoe_sos}
+(\code{neuberg_pedoe_two_square_sos}) For any $c_1,p_1,q_1,c_2,p_2,q_2 \in \mathbb{Z}$, let
+\[
+  H := \pedoe\bigl((p_1-c_1)^2+q_1^2,\; p_1^2+q_1^2,\; c_1^2;\; (p_2-c_2)^2+q_2^2,\; p_2^2+q_2^2,\; c_2^2\bigr).
+\]
+Then identically
+\begin{equation}
+  H - 4 c_1 q_1 c_2 q_2 = 2(c_1 p_2 - c_2 p_1)^2 + 2(c_1 q_2 - c_2 q_1)^2 \ge 0,
+  \label{eq:pedoe_2sq}
+\end{equation}
+with $H = 4c_1 q_1 c_2 q_2$ if and only if $c_1 p_2 = c_2 p_1$ and $c_1 q_2 = c_2 q_1$. For positively oriented nondegenerate triangles ($c_i > 0, q_i > 0$), $4c_1 q_1 c_2 q_2 = 16\Delta_1 \Delta_2$ and the equality condition is exact direct similarity $(p_1/c_1, q_1/c_1) = (p_2/c_2, q_2/c_2)$.
+\end{theorem}
+
+\begin{theorem}[Equilateral Neuberg--Pedoe Slice / Quartic Weitzenb\"ock SOS; Lean Thm~11]
+\label{thm:weitzenbock}
+(\code{neuberg_pedoe_squared_side_nonneg}) Specializing $T_2$ to an equilateral triangle with squared side $L^2$ gives, for all $A,B,C,L$,
+\begin{align}
+  \pedoe(A,B,C;L^2,L^2,L^2)^2 &- \heron(A,B,C)\,\heron(L^2,L^2,L^2)\nonumber\\
+  &= 2L^4\bigl((A-B)^2 + (B-C)^2 + (C-A)^2\bigr) \ge 0,
+  \label{eq:weitzenbock_sos}
+\end{align}
+which for $L=1$ reduces to $(a^2+b^2+c^2)^2 - 48\Delta^2 = \frac{1}{2}\bigl((a^2-b^2)^2+(b^2-c^2)^2+(c^2-a^2)^2\bigr) \ge 0$, yielding Weitzenb\"ock's inequality $a^2+b^2+c^2 \ge 4\sqrt{3}\,\Delta$ with exact quartic deficit.
+\end{theorem}
+
+\begin{theorem}[All-$N$ Planar Leibniz--Apollonius Centroid-Moment Identity; Lean Thm~12]
+\label{thm:centroid}
+(\code{all_N_median_apollonius_centroid_identity}) For any $N \in \mathbb{N}$, any planar points $(x_i,y_i)$ ($1 \le i \le N$) with coordinate sums $S_x = \sum_{i=1}^N x_i$, $S_y = \sum_{i=1}^N y_i$, and any reference point $(P,Q)$,
+\begin{equation}
+  N \sum_{i=1}^N \bigl((x_i-P)^2 + (y_i-Q)^2\bigr)
+  = (NP - S_x)^2 + (NQ - S_y)^2 + \sum_{1 \le i < j \le N} \bigl((x_i-x_j)^2 + (y_i-y_j)^2\bigr),
+  \label{eq:centroid_id}
+\end{equation}
+whence $N \sum_{i=1}^N ((x_i-P)^2 + (y_i-Q)^2) \ge \sum_{1\le i<j\le N} ((x_i-x_j)^2 + (y_i-y_j)^2)$, uniquely minimized at the centroid $(P,Q) = (S_x/N, S_y/N)$.
+\end{theorem}
+
+\section{Brahmagupta--Bretschneider--Parame\'svara--Ptolemy Geometry}
+\label{sec:quad}
+
+For a planar quadrilateral with consecutive sides $(a,b,c,d)$, diagonals $(p,q)$, and semiperimeter $s=(a+b+c+d)/2$, Brahmagupta's formula \cite{Colebrooke1817} asserts $16K_{\mathrm{Brah}}^2 = (a+b+c-d)(a+b-c+d)(a-b+c+d)(-a+b+c+d)$ for cyclic quadrilaterals, while Bretschneider's general area formula \cite{Bretschneider1842} reads $16K^2 = 4p^2q^2 - (b^2+d^2-a^2-c^2)^2$. Their exact algebraic gap is governed solely by Ptolemy's defect.
+
+\begin{theorem}[Brahmagupta--Bretschneider--Ptolemy Master Identity; Lean Thm~13]
+\label{thm:bbp_master}
+(\code{brahmagupta_bretschneider_ptolemy_master_identity}) For all $a,b,c,d,p,q \in \mathbb{Z}$,
+\begin{equation}
+  (a+b+c-d)(a+b-c+d)(a-b+c+d)(-a+b+c+d) - \bigl(4p^2 q^2 - (b^2+d^2-a^2-c^2)^2\bigr)
+  = 4\bigl((ac+bd)^2 - p^2 q^2\bigr).
+  \label{eq:bbp_master}
+\end{equation}
+Consequently, $K_{\mathrm{Brah}}^2 \ge K^2$ holds if and only if Ptolemy's inequality $pq \le ac+bd$ holds, with equality precisely at Ptolemy equality $pq = ac+bd$ (concyclicity).
+\end{theorem}
+
+\begin{theorem}[Complex Planar Ptolemy Identity \& Deficit; Lean Thm~14]
+\label{thm:ptolemy_complex}
+(\code{ptolemy_complex_identity_and_deficit}) For four planar points $z_k = x_k + i y_k$ ($k=1,2,3,4$), define $u = (z_1-z_2)(z_3-z_4)$, $v = (z_1-z_4)(z_2-z_3)$, and $w = (z_1-z_3)(z_2-z_4)$ with real and imaginary parts $(u_r,u_i),(v_r,v_i),(w_r,w_i)$. Then $w_r = u_r + v_r$, $w_i = u_i + v_i$, and
+\begin{equation}
+  4(u_r^2+u_i^2)(v_r^2+v_i^2) - \bigl((w_r^2+w_i^2)-(u_r^2+u_i^2)-(v_r^2+v_i^2)\bigr)^2
+  = 4(u_i v_r - u_r v_i)^2 \ge 0.
+  \label{eq:ptolemy_lagrange}
+\end{equation}
+Since $|w|^2 - |u|^2 - |v|^2 \le 2|u||v|$ follows immediately from \eqref{eq:ptolemy_lagrange}, we obtain $|w| \le |u|+|v|$ (Ptolemy's inequality), with equality whenever $\operatorname{Im}(u\bar{v}) = u_i v_r - u_r v_i = 0$ and $\operatorname{Re}(u\bar{v}) \ge 0$.
+\end{theorem}
+
+Parameterizing four points on the unit circle via rational stereographic projection $z_k = \frac{(1-t_k^2) + 2i t_k}{1+t_k^2}$ ($w_k = 1+t_k^2$) eliminates all radicals from both Ptolemy equality and Parame\'svara's c.\ 1430 circumradius formula $16K^2 R^2 = (ab+cd)(ac+bd)(ad+bc)$ \cite{Gupta1977}.
+
+\begin{theorem}[Stereographic Unit-Circle Ptolemy \& Parame\'svara Identities; Lean Thms~15--16]
+\label{thm:parameshvara}
+For all $t_1,t_2,t_3,t_4 \in \mathbb{Z}$, let $w_k = 1+t_k^2$:
+\begin{enumerate}
+  \item (\code{ptolemy_rational_circle_equality}) The chord-parameter identity $(t_3-t_1)(t_4-t_2) = (t_2-t_1)(t_4-t_3)+(t_3-t_2)(t_4-t_1)$ holds, and for the cleared circle vertices $x_k = (1-t_k^2)\prod_{j\ne k} w_j$, $y_k = 2t_k \prod_{j\ne k} w_j$, the cross-imaginary defect $u_i v_r - u_r v_i$ vanishes identically.
+  \item (\code{parameshvara_cyclic_circumradius_identity}) Setting
+  \begin{align*}
+    K_{2,\mathrm{num}} &:= -4(t_1-t_3)(t_2-t_4)(t_1 t_2 t_3 - t_1 t_2 t_4 + t_1 t_3 t_4 + t_1 - t_2 t_3 t_4 - t_2 + t_3 - t_4),\\
+    f_1 &:= w_4(t_2-t_1)(t_3-t_2) + w_2(t_4-t_3)(t_4-t_1),\\
+    f_2 &:= (t_2-t_1)(t_4-t_3) + (t_3-t_2)(t_4-t_1),\\
+    f_3 &:= w_3(t_2-t_1)(t_4-t_1) + w_1(t_3-t_2)(t_4-t_3),
+  \end{align*}
+  the cleared Parame\'svara circumradius identity for $R=1$ holds identically:
+  \begin{equation}
+    4 K_{2,\mathrm{num}}^2 = 64 f_1 f_2 f_3.
+    \label{eq:parameshvara_cleared}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Cyclic Quadrilateral Isoperimetric 4-Variable SOS; Lean Thm~17]
+\label{thm:quad_isop}
+(\code{cyclic_quadrilateral_isoperimetric_square_max}) For all $X_1,X_2,X_3,X_4 \ge 0$,
+\begin{align}
+  &(X_1+X_2+X_3+X_4)^4 - 256 X_1 X_2 X_3 X_4 \nonumber\\
+  &\quad = (X_1+X_2-X_3-X_4)^2\bigl((X_1+X_2+X_3+X_4)^2 + 4(X_1+X_2)(X_3+X_4)\bigr)\nonumber\\
+  &\qquad + 16(X_1-X_2)^2(X_3+X_4)^2 + 64 X_1 X_2(X_3-X_4)^2 \ge 0.
+  \label{eq:quad_isop_sos}
+\end{align}
+Setting $X_1=2(s-a),\dots,X_4=2(s-d) \ge 0$ gives $\sum X_i = 2(a+b+c+d)$ and $\prod X_i = 16K^2$, certifying $16K \le (a+b+c+d)^2$ with equality uniquely for the square $a=b=c=d$.
+\end{theorem}
+
+\section{Cayley--Menger 2D/3D Determinants, Disphenoids, and Orthocentric Tetrahedra}
+\label{sec:cm}
+
+For an $n$-simplex with squared pairwise edge lengths $d_{ij} = \|v_i - v_j\|^2$, the $(n+2)\times(n+2)$ Cayley--Menger matrix \cite{Cayley1841,Menger1928,Blumenthal1953} borders the distance matrix $D = (d_{ij})$ by a leading zero and border ones, satisfying $\det(\CM_n) = (-1)^{n+1} 2^n (n!)^2 V_n^2$. We define exact recursive cofactor determinants \code{det2}, \code{det3}, \code{det4}, \code{det5} and explicit matrix constructors \code{cm2Mat}, \code{cm3Mat} directly over $\mathbb{Z}$.
+
+\begin{theorem}[Explicit $4\times 4$ Heron and $5\times 5$ Tartaglia--Euler Disphenoid Determinants; Lean Thms~18--19]
+\label{thm:cm_2d_3d}
+For all squared edge parameters $A,B,C \in \mathbb{Z}$:
+\begin{enumerate}
+  \item (\code{cayley_menger_2d_heron_determinant}) $-\det_4(\mathrm{cm2Mat}(A,B,C)) = \heron(A,B,C) = 16\Delta^2$.
+  \item (\code{cayley_menger_3d_disphenoid_volume}) For any disphenoid (isosceles tetrahedron) whose three pairs of opposite edges have squared lengths $(A,B,C)$,
+  \begin{equation}
+    \det_5(\mathrm{cm3Mat}(A,B,C,A,B,C)) = 4(B+C-A)(C+A-B)(A+B-C) = 288 V^2.
+    \label{eq:disphenoid_cm}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+For any acute-face disphenoid with $u=B+C-A>0$, $v=C+A-B>0$, $w=A+B-C>0$, all four congruent triangular faces have area $\Delta = \frac{1}{4}\sqrt{uv+vw+wu}$ (by Theorem~\ref{thm:heron}), so the total surface area satisfies $A_{\mathrm{tot}}^2 = (4\Delta)^2 = uv+vw+wu$ while $72V^2 = uvw$ by \eqref{eq:disphenoid_cm}. Coupling these identities through an exact cubic AM--GM SOS proves the sharp $3$D disphenoid isoperimetric theorem without calculus.
+
+\begin{theorem}[Exact Cubic AM--GM SOS \& Disphenoid Isoperimetric Law; Lean Thms~20--21]
+\label{thm:disphenoid_isop}
+The following exact deficit identities hold over $\mathbb{Z}$:
+\begin{enumerate}
+  \item (\code{cubic_amgm_exact_sos_deficit}) For all $X,Y,Z \ge 0$,
+  \begin{align}
+    2\bigl((X+Y+Z)^3 - 27XYZ\bigr)
+    &= (X+Y+Z)\!\sum_{\mathrm{cyc}}(X-Y)^2 \nonumber\\
+    &\quad + 6\bigl(Z(X-Y)^2 + X(Y-Z)^2 + Y(Z-X)^2\bigr) \ge 0,
+    \label{eq:cubic_amgm_sos}
+  \end{align}
+  and whenever $X+Y+Z > 0$, equality holds if and only if $X=Y=Z$.
+  \item (\code{disphenoid_isoperimetric_deficit}) For all $u,v,w > 0$,
+  \begin{equation}
+    27(uvw)^2 \le (uv+vw+wu)^3,
+    \label{eq:disphenoid_isop}
+  \end{equation}
+  with equality if and only if $u=v=w$. Substituting $A_{\mathrm{tot}}^2 = uv+vw+wu$ and $72V^2 = uvw$ yields $A_{\mathrm{tot}}^6 \ge 27\cdot 72^2 V^4 = 139{,}968 V^4$ (equivalently $A_{\mathrm{tot}}^3 \ge 216\sqrt{3}\,V^2$), attained uniquely by the regular tetrahedron.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Orthocentric Tetrahedron $5\times 5$ Cayley--Menger Law; Lean Thm~22]
+\label{thm:orthocentric}
+(\code{orthocentric_tetrahedron_cayley_menger}) A tetrahedron is orthocentric (its four altitudes concur) if and only if opposite squared edges share a constant sum $d_{01}+d_{23}=d_{02}+d_{13}=d_{03}+d_{12}=K$. For all $K,\ell_1,\ell_2,\ell_3,S \in \mathbb{Z}$,
+\begin{equation}
+  \det_5\bigl(\mathrm{cm3Mat}(\ell_1,\ell_2,\ell_3, K-\ell_1, K-\ell_2, K-\ell_3)\bigr)
+  = 2\bigl(4\ell_1\ell_2\ell_3 - K(\ell_1+\ell_2+\ell_3)^2 + 2K^2(\ell_1+\ell_2+\ell_3) - K^3\bigr),
+  \label{eq:ortho_cm}
+\end{equation}
+and specializing to the regular tetrahedron $\ell_1=\ell_2=\ell_3=S$, $K=2S$ yields $\det_5 = 4S^3$ ($V^2 = S^3/72$).
+\end{theorem}
+
+\section{Gram--Cayley--Menger Bridge, Negative Type, and Parametric Disphenoids}
+\label{sec:gram}
+
+Writing $v_0 = 0$ and Gram inner products $g_{ij} = \langle v_i, v_j\rangle$ gives $d_{0i} = g_{ii}$ and $d_{ij} = g_{ii}+g_{jj}-2g_{ij}$. Explicit cofactor expansion proves the exact bridge $\det(\CM_n) = (-1)^{n+1}2^n \det(G_n)$ across dimensions $n=1,2,3$.
+
+\begin{theorem}[Explicit Cayley--Menger--Gram Bridge ($n=1,2,3$); Lean Thm~23]
+\label{thm:cm_gram}
+(\code{cayley_menger_gram_bridge_1d_2d_3d}) For all $g_{11},g_{22},g_{33},g_{12},g_{13},g_{23} \in \mathbb{Z}$:
+\begin{align*}
+  \det_3(\mathrm{cm1Mat}(g_{11})) &= 2 g_{11},\\
+  \det_4(\mathrm{cm2Mat}(g_{11}+g_{22}-2g_{12},\, g_{22},\, g_{11})) &= -4\det_2(g_{11},g_{12};\,g_{12},g_{22}),\\
+  \det_5\bigl(\mathrm{cm3Mat}(g_{11},g_{22},g_{33},\, d_{23},\, d_{13},\, d_{12})\bigr) &= 8\det_3(G_3),
+\end{align*}
+where $d_{ij} = g_{ii} + g_{jj} - 2 g_{ij}$ for $1 \le i < j \le 3$.
+\end{theorem}
+
+\begin{theorem}[All-$N$ Schoenberg--Menger Negative-Type Identity; Lean Thm~24]
+\label{thm:schoenberg}
+(\code{all_N_euclidean_distance_matrix_negative_type}) For every $N \in \mathbb{N}$, any $x_1,\dots,x_N \in \mathbb{Z}$, and any zero-sum weight vector $w_1,\dots,w_N \in \mathbb{Z}$ with $\sum_{i=1}^N w_i = 0$,
+\begin{equation}
+  \sum_{i=1}^N \sum_{j=1}^N w_i w_j (x_i - x_j)^2 = -2\biggl(\sum_{i=1}^N w_i x_i\biggr)^{\!2} \le 0.
+  \label{eq:schoenberg_neg}
+\end{equation}
+Summing \eqref{eq:schoenberg_neg} over coordinates $1,\dots,d$ recovers Schoenberg's \cite{Schoenberg1935} necessary condition that every Euclidean distance matrix in $\mathbb{R}^d$ is conditionally negative semidefinite on the hyperplane $\sum w_i = 0$.
+\end{theorem}
+
+\begin{theorem}[All-$N$ Circumradius-to-Pairwise-Edge-Sum Bound; Lean Thm~25]
+\label{thm:circumradius}
+(\code{all_N_simplex_barycentric_circumradius_bound}) If $N$ planar points $(x_i,y_i)$ lie inside a closed disc of squared radius $R^2$ centered at $(c_x,c_y)$, i.e.\ $(x_i-c_x)^2+(y_i-c_y)^2 \le R^2$ for all $1\le i\le N$, then
+\begin{equation}
+  \sum_{1\le i<j\le N}\bigl((x_i-x_j)^2+(y_i-y_j)^2\bigr) + (Nc_x - S_x)^2 + (Nc_y - S_y)^2 \le N^2 R^2.
+  \label{eq:circumradius_bound}
+\end{equation}
+\end{theorem}
+
+Finally, we isolate the one-parameter disphenoid family with opposite edge lengths $(q,q,p)$ and aspect ratio $\tau = p/q \in (0,\sqrt{2})$, where $u=v=p^2$, $w=2q^2-p^2>0$, $A_{\mathrm{tot}}^2 = p^2(4q^2-p^2)$, and $72V^2 = p^4(2q^2-p^2)$. Although the normalized volume $V(\tau)/V(1) = \tau^2\sqrt{2-\tau^2}$ achieves its strict maximum at $\tau = 2/\sqrt{3} \approx 1.154700538$ (where $V/V_{\mathrm{reg}} = 4/(3\sqrt{3/2}) \approx 1.088662108 > 1$), the dimensionless isoperimetric ratio $I(\tau) = A_{\mathrm{tot}}^3 / (216\sqrt{3}\,V^2)$ attains its unique global minimum $I(1) = 1$ at the regular tetrahedron!
+
+\begin{theorem}[Parametric Disphenoid Family $(q,q,p)$ Exact Factorization; Lean Thm~26]
+\label{thm:tau_family}
+For all integers $p,q > 0$ with $p^2 < 2q^2$ (\code{disphenoid_tau_family_regular_minimum}), setting $A_2 = p^2(4q^2-p^2)$ and $V_{72} = p^4(2q^2-p^2)$,
+\begin{equation}
+  A_2^3 - 27 V_{72}^2 = 4p^6 (p-q)^2 (p+q)^2 (16q^2 - 7p^2) \ge 0,
+  \label{eq:tau_factor}
+\end{equation}
+with equality $A_2^3 = 27 V_{72}^2$ if and only if $p = q$ ($\tau = 1$, regular tetrahedron).
+\end{theorem}
+\begin{proof}
+Expanding both sides gives the exact polynomial identity \eqref{eq:tau_factor}. Since $p > 0$, $q > 0$, and $p^2 < 2q^2$, we have $16q^2 - 7p^2 > 16q^2 - 14q^2 = 2q^2 > 0$, so $4p^6(p+q)^2(16q^2-7p^2) > 0$. Thus the right-hand side is nonnegative and vanishes if and only if $(p-q)^2 = 0$, i.e.\ $p = q$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=panelA,
+  width=0.47\textwidth,
+  height=5.9cm,
+  title={\footnotesize (A) Five-Level $R$--$r$--$s$ Triangle Envelope ($t=R/r$)},
+  xlabel={\footnotesize $t = R/r$},
+  ylabel={\footnotesize Normalized $s^2 / r^2$},
+  xmin=2.0, xmax=6.0,
+  ymin=20, ymax=180,
+  grid=major,
+  grid style={gray!22},
+  legend pos=north west,
+  legend style={font=\scriptsize, fill=white, fill opacity=0.88, draw=gray!50, cells={anchor=west}},
+  tick label style={font=\scriptsize}
+]
+\addplot[thick, dashed, red!75!black] coordinates {
+  (2.0,27.0) (2.2,31.16) (2.4,35.64) (2.6,40.44) (2.8,45.56) (3.0,51.0)
+  (3.2,56.76) (3.4,62.84) (3.6,69.24) (3.8,75.96) (4.0,83.0) (4.2,90.36)
+  (4.4,98.04) (4.6,106.04) (4.8,114.36) (5.0,123.0) (5.2,131.96) (5.4,141.24)
+  (5.6,150.84) (5.8,160.76) (6.0,171.0)
+};
+\addlegendentry{Gerretsen upper $G_{\mathrm{up}}$}
+
+\addplot[thick, densely dotted, orange!85!black] coordinates {
+  (2.0,27.0) (2.2,31.0718) (2.4,35.4821) (2.6,40.2257) (2.8,45.2991) (3.0,50.7)
+  (3.2,56.4267) (3.4,62.4779) (3.6,68.8529) (3.8,75.5509) (4.0,82.5714) (4.2,89.9141)
+  (4.4,97.5785) (4.6,105.564) (4.8,113.872) (5.0,122.5) (5.2,131.449) (5.4,140.72)
+  (5.6,150.311) (5.8,160.222) (6.0,170.455)
+};
+\addlegendentry{Kooi upper $K_{\mathrm{up}}$}
+
+\addplot[very thick, blue!75!black] coordinates {
+  (2.0,27.0) (2.2,30.9453) (2.4,35.3038) (2.6,40.0188) (2.8,45.0747) (3.0,50.4641)
+  (3.2,56.183) (3.4,62.2289) (3.6,68.6) (3.8,75.2952) (4.0,82.3137) (4.2,89.6548)
+  (4.4,97.3182) (4.6,105.303) (4.8,113.61) (5.0,122.238) (5.2,131.187) (5.4,140.457)
+  (5.6,150.048) (5.8,159.96) (6.0,170.192)
+};
+\addlegendentry{Blundon upper $B_{\mathrm{up}}$}
+
+\addplot[very thick, teal!75!black] coordinates {
+  (2.0,27.0) (2.2,30.4147) (2.4,33.7362) (2.6,37.0212) (2.8,40.2853) (3.0,43.5359)
+  (3.2,46.777) (3.4,50.0111) (3.6,53.24) (3.8,56.4648) (4.0,59.6863) (4.2,62.9052)
+  (4.4,66.1218) (4.6,69.3367) (4.8,72.5501) (5.0,75.7621) (5.2,78.973) (5.4,82.183)
+  (5.6,85.3921) (5.8,88.6004) (6.0,91.8082)
+};
+\addlegendentry{Blundon lower $B_{\mathrm{lo}}$}
+
+\addplot[thick, dashdotted, violet!80!black] coordinates {
+  (2.0,27.0) (2.2,30.2) (2.4,33.4) (2.6,36.6) (2.8,39.8) (3.0,43.0)
+  (3.2,46.2) (3.4,49.4) (3.6,52.6) (3.8,55.8) (4.0,59.0) (4.2,62.2)
+  (4.4,65.4) (4.6,68.6) (4.8,71.8) (5.0,75.0) (5.2,78.2) (5.4,81.4)
+  (5.6,84.6) (5.8,87.8) (6.0,91.0)
+};
+\addlegendentry{Gerretsen lower $G_{\mathrm{lo}}$}
+
+\addplot[only marks, mark=*, mark size=2.0pt, black] coordinates {(2.0,27.0)};
+\end{axis}
+
+\begin{axis}[
+  name=panelB,
+  at={(panelA.south east)},
+  anchor=south west,
+  xshift=1.35cm,
+  width=0.47\textwidth,
+  height=5.9cm,
+  title={\footnotesize (B) Disphenoid $(1,1,\tau)$ Isoperimetric vs.\ Volume},
+  xlabel={\footnotesize Aspect ratio $\tau = p/q \in (0,\sqrt{2})$},
+  ylabel={\footnotesize Dimensionless ratio},
+  xmin=0.22, xmax=1.40,
+  ymin=0.0, ymax=3.4,
+  grid=major,
+  grid style={gray!22},
+  legend pos=north east,
+  legend style={font=\scriptsize, fill=white, fill opacity=0.88, draw=gray!50, cells={anchor=west}},
+  tick label style={font=\scriptsize}
+]
+\addplot[very thick, blue!75!black] coordinates {
+  (0.25,3.10433) (0.27825,2.79484) (0.3065,2.54308) (0.33475,2.33447) (0.363,2.15898)
+  (0.39125,2.00949) (0.4195,1.88077) (0.44775,1.76896) (0.476,1.6711) (0.50425,1.58489)
+  (0.5325,1.50855) (0.56075,1.44065) (0.589,1.38006) (0.61725,1.32585) (0.6455,1.27726)
+  (0.67375,1.23371) (0.702,1.19468) (0.73025,1.15978) (0.7585,1.12869) (0.78675,1.10117)
+  (0.815,1.07702) (0.84325,1.05612) (0.8715,1.03842) (0.89975,1.02391) (0.928,1.01266)
+  (0.95625,1.00482) (0.9845,1.00063) (1.0,1.0) (1.0127,1.00044) (1.041,1.00479)
+  (1.0692,1.01439) (1.0975,1.0303) (1.1257,1.054) (1.154,1.08768) (1.1822,1.13459)
+  (1.2105,1.19988) (1.2387,1.29203) (1.267,1.42607) (1.2952,1.63137) (1.3235,1.97392)
+  (1.3517,2.63918) (1.37,3.4)
+};
+\addlegendentry{Isop.\ ratio $I(\tau)$}
+
+\addplot[very thick, dashed, teal!75!black] coordinates {
+  (0.25,0.0869963) (0.27825,0.107353) (0.3065,0.129697) (0.33475,0.15397) (0.363,0.180106)
+  (0.39125,0.208033) (0.4195,0.237672) (0.44775,0.268936) (0.476,0.301731) (0.50425,0.335955)
+  (0.5325,0.371496) (0.56075,0.408235) (0.589,0.446044) (0.61725,0.484781) (0.6455,0.524298)
+  (0.67375,0.564431) (0.702,0.605005) (0.73025,0.645831) (0.7585,0.686704) (0.78675,0.727401)
+  (0.815,0.767683) (0.84325,0.807286) (0.8715,0.845923) (0.89975,0.883282) (0.928,0.919015)
+  (0.95625,0.952741) (0.9845,0.984034) (1.0,1.0) (1.0127,1.01242) (1.041,1.03735)
+  (1.0692,1.05822) (1.0975,1.0743) (1.1257,1.08478) (1.1547,1.08866) (1.1822,1.08472)
+  (1.2105,1.07147) (1.2387,1.04695) (1.267,1.00854) (1.2952,0.95248) (1.3235,0.872927)
+  (1.3517,0.759503) (1.38,0.588826)
+};
+\addlegendentry{Norm.\ vol.\ $V(\tau)/V_{\mathrm{reg}}$}
+
+\addplot[only marks, mark=*, mark size=2.1pt, red!80!black] coordinates {(1.0,1.0)};
+\addplot[only marks, mark=triangle*, mark size=2.4pt, orange!85!black] coordinates {(1.1547,1.08866)};
+\draw[->, thin, red!75!black] (axis cs:0.95,0.52) -- (axis cs:0.995,0.93);
+\node[font=\scriptsize, anchor=north, red!75!black] at (axis cs:0.95,0.52) {Min $I(1)=1$};
+\draw[->, thin, orange!80!black] (axis cs:0.86,1.72) -- (axis cs:1.135,1.15);
+\node[font=\scriptsize, anchor=south, orange!80!black] at (axis cs:0.86,1.72) {$\max V$ ($\tau=2/\sqrt{3}$)};
+\end{axis}
+\end{tikzpicture}
+\caption{High-precision ($35$-digit \texttt{mpmath}) geometric envelopes certified by our algebraic deficit theorems. \textbf{(A)} Five-level normalized $s^2/r^2$ triangle envelope as a function of $t=R/r \in [2,6]$, showing the exact ordering $G_{\mathrm{lo}} \le B_{\mathrm{lo}} \le B_{\mathrm{up}} \le K_{\mathrm{up}} \le G_{\mathrm{up}}$ coalescing at the equilateral point $(t, s^2/r^2) = (2,27)$ (Theorems~\ref{thm:euler}--\ref{thm:kooi_sandwich}). At $t=4$, $G_{\mathrm{lo}}=59.0 < B_{\mathrm{lo}}\approx 59.6863 < B_{\mathrm{up}}\approx 82.3137 < K_{\mathrm{up}}\approx 82.5714 < G_{\mathrm{up}}=83.0$. \textbf{(B)} One-parameter disphenoid family $(1,1,\tau)$ on $\tau \in (0,\sqrt{2})$: while normalized volume $V(\tau)/V_{\mathrm{reg}}$ peaks at $\tau = 2/\sqrt{3}\approx 1.1547$ ($V/V_{\mathrm{reg}}\approx 1.0887$), the dimensionless isoperimetric ratio $I(\tau) = A_{\mathrm{tot}}^3/(216\sqrt{3}\,V^2)$ achieves its unique global minimum $I(1)=1$ at the regular tetrahedron $\tau=1$ (Theorem~\ref{thm:tau_family}).}
+\label{fig:envelopes}
+\end{figure}
+\FloatBarrier
+
+\section{Verification Architecture, Scope Boundaries, and Theorem Audit}
+\label{sec:verification}
+
+Every mathematical statement in Sections~\ref{sec:blundon}--\ref{sec:gram} is backed by a two-layer machine-checked verification pipeline:
+\begin{enumerate}
+  \item \textbf{Standalone Zero-Mathlib Lean~4.36.0 Kernel:} The module \code{lean/BlundonPedoeCayleyMengerGeometry.lean} proves all $26$ public theorems under \code{-DwarningAsError=true} with zero \code{sorry} and zero unused private lemmas. The companion audit file \code{lean/AuditAxioms.lean} executes \texttt{\#print axioms} on every theorem, and CI programmatically verifies all $26$ declarations depend exclusively on Lean~4 core axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}) or zero axioms.
+  \item \textbf{Maximally Hardened Zero-Float SymPy \& \code{pytest}:} Both \code{scripts/verify_zero_float.py} and \code{tests/test_simplex_geometry.py} pass a strict Python AST gate (\code{ZERO_FLOAT_AST_CLEAN}) banning \code{float}/\code{complex} literals, all division operators (\code{/} and \code{/=}), negative integer powers, and numerical solvers (\code{N}, \code{evalf}, \code{nsolve}, \code{nroots}, \code{mpmath}). High-precision visualization coordinates for Figure~\ref{fig:envelopes} are strictly isolated in \code{scripts/compute_fig1_coords.py}.
+\end{enumerate}
+
+\begin{remark}[Scope Boundary and Real-Extension Lifting]
+\label{rem:scope}
+The Lean~4.36.0 kernel certifies all $26$ theorems directly over the exact integer ring $\mathbb{Z}$ (with finite sums indexed by $\mathbb{N}$ in Theorems~\ref{thm:centroid}, \ref{thm:schoenberg}, and \ref{thm:circumradius}), without importing Mathlib's real-number or Euclidean-space libraries. Because every identity in Sections~\ref{sec:blundon}--\ref{sec:gram} is a polynomial identity over $\mathbb{Z}$ (and every inequality is certified either by an explicit sum of squares, a degree-$3$ Schur form, or a positive-factor product), each statement lifts verbatim to arbitrary real parameters by homogeneity and density of $\mathbb{Q}$ in $\mathbb{R}$. Classical geometric bridges---including Ravi's radius formulas \eqref{eq:ravi_radii}, Heron's area identity, rational stereographic circle parameterization, and the Cayley--Menger volume normalization $\det(\CM_n) = (-1)^{n+1}2^n(n!)^2V_n^2$---are cited from the primary geometric literature \cite{Chapple1746,Euler1767,Colebrooke1817,Cayley1841,Bretschneider1842,Menger1928,Schoenberg1935,Pedoe1943,Blumenthal1953,Gerretsen1953,Kooi1958,Blundon1965,Gupta1977}. Likewise, Theorem~\ref{thm:schoenberg} is formalized for $1$D coordinates $x_i$ and Theorem~\ref{thm:circumradius} for $2$D planar coordinates $(x_i,y_i)$; both extend identically to $\mathbb{R}^d$ ($d \ge 1$) by summing the exact identities coordinatewise.
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $1{:}1$ audit of all $26$ public theorems in our standalone Lean~4.36.0 module (verified via \texttt{AuditAxioms.lean}, zero \texttt{sorry}, core axioms only).}
+\label{tab:audit}
+\renewcommand{\arraystretch}{1.04}
+\small
+\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{7.4cm}>{\raggedright\arraybackslash}p{7.1cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Lean~4 Theorem Identifier} & \textbf{Certified Mathematical Result} \\
+\midrule
+1  & \codetbl{euler_chapple_ravi_sos} & $abc - 8xyz = \sum_{\mathrm{cyc}} x(y-z)^2 \ge 0$ (eq.\ iff $x=y=z$) \\
+2  & \codetbl{schur_degree_three_nonneg} & $\schur(u,v,w) \ge 0$ for $u,v,w \ge 0$ \\
+3  & \codetbl{gerretsen_lower_schur_identity} & $s^3 - (4abc - 5xyz) = \schur(x,y,z) \ge 0$ \\
+4  & \codetbl{gerretsen_upper_dual_schur_sos} & Dual $\sum x^4(y-z)^2 + 2\,\schur(xy,yz,zx) \ge 0$ \\
+5  & \codetbl{blundon_fundamental_discriminant_square} & $B(x,y,z) = s^3((x-y)(y-z)(z-x))^2 \ge 0$ (iff isosc.) \\
+6  & \codetbl{blundon_lower_beats_gerretsen_lower} & $(2(R-2r)(R-r))^2 - 4R(R-2r)^3 = (2r(R-2r))^2$ \\
+7  & \codetbl{kooi_sandwich_between_blundon_and_gerretsen} & $3r^2(R-2r)$ and $(r(R-2r)(4R+r))^2$ dominance gaps \\
+8  & \codetbl{heron_ravi_factorization} & $\heron = 16sxyz$ (Ravi) and $uv+vw+wu$ (dot vars) \\
+9  & \codetbl{heron_coordinate_shoelace_identity} & Coordinate $\heron((p-c)^2+q^2, p^2+q^2, c^2) = 4c^2 q^2$ \\
+10 & \codetbl{neuberg_pedoe_two_square_sos} & $H - 4c_1q_1c_2q_2 = 2(c_1p_2-c_2p_1)^2 + 2(c_1q_2-c_2q_1)^2$ \\
+11 & \codetbl{neuberg_pedoe_squared_side_nonneg} & Equilateral slice: $2L^4\sum_{\mathrm{cyc}}(A-B)^2 \ge 0$ \\
+12 & \codetbl{all_N_median_apollonius_centroid_identity} & All-$N$ planar Leibniz--Apollonius centroid identity \\
+13 & \codetbl{brahmagupta_bretschneider_ptolemy_master_identity} & $16K_{\mathrm{Brah}}^2 - 16K_{\mathrm{Bret}}^2 = 4((ac+bd)^2-p^2q^2)$ \\
+14 & \codetbl{ptolemy_complex_identity_and_deficit} & Complex Ptolemy identity \& $4(u_i v_r - u_r v_i)^2 \ge 0$ \\
+15 & \codetbl{ptolemy_rational_circle_equality} & Chord identity \& stereographic circle defect $= 0$ \\
+16 & \codetbl{parameshvara_cyclic_circumradius_identity} & Cleared Parame\'svara identity $4K_{2,\mathrm{num}}^2 = 64f_1 f_2 f_3$ \\
+17 & \codetbl{cyclic_quadrilateral_isoperimetric_square_max} & 4-variable cyclic isoperimetric 3-term SOS $\ge 0$ \\
+18 & \codetbl{cayley_menger_2d_heron_determinant} & $-\det_4(\mathrm{cm2Mat}(A,B,C)) = \heron(A,B,C)$ \\
+19 & \codetbl{cayley_menger_3d_disphenoid_volume} & $\det_5(\mathrm{cm3Mat}(A,B,C,A,B,C)) = 4uvw$ \\
+20 & \codetbl{cubic_amgm_exact_sos_deficit} & $2((X+Y+Z)^3 - 27XYZ)$ exact weighted SOS \\
+21 & \codetbl{disphenoid_isoperimetric_deficit} & $27(uvw)^2 \le (uv+vw+wu)^3$ (eq.\ iff $u=v=w$) \\
+22 & \codetbl{orthocentric_tetrahedron_cayley_menger} & Explicit orthocentric $\det_5$ \& regular $4S^3$ \\
+23 & \codetbl{cayley_menger_gram_bridge_1d_2d_3d} & $\det(\CM_n) = (-1)^{n+1}2^n \det(G_n)$ for $n=1,2,3$ \\
+24 & \codetbl{all_N_euclidean_distance_matrix_negative_type} & $\sum_{i,j} w_i w_j (x_i-x_j)^2 = -2(\sum w_i x_i)^2 \le 0$ \\
+25 & \codetbl{all_N_simplex_barycentric_circumradius_bound} & All-$N$ disc circumradius-to-edge-sum inequality \\
+26 & \codetbl{disphenoid_tau_family_regular_minimum} & $A_2^3 - 27V_{72}^2 = 4p^6(p-q)^2(p+q)^2(16q^2-7p^2) \ge 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section*{Acknowledgments and Transparency}
+\addcontentsline{toc}{section}{Acknowledgments and Transparency}
+This manuscript is released under CC-BY-4.0, and the companion Lean~4.36.0 formalization and Python verification suite are released under the MIT License at \url{https://github.com/lluiseriksson/exact-blundon-pedoe-brahmagupta-cayley-menger-simplex-geometry}. Formal verification engineering, symbolic verification scripts, and manuscript typesetting were prepared with assistance from Google Antigravity, with every mathematical theorem independently machine-checked by the Lean~4.36.0 kernel and exact rational/integer SymPy algebra.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
