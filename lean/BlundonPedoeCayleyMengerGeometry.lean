@@ -374,7 +374,7 @@ theorem heron_coordinate_shoelace_identity (c p q : Int) :
   simp only [heronSq]; grind
 
 /-- **Theorem 10** (`neuberg_pedoe_two_square_sos`):
-    Exact coordinate 2-square SOS identity for the Neuberg-Pedoe (1943) two-triangle inequality
+    Exact coordinate 2-square SOS identity for the Neuberg-Pedoe (1891/1942) two-triangle inequality
     for triangles `T₁ = ((0,0), (c₁,0), (p₁,q₁))` and `T₂ = ((0,0), (c₂,0), (p₂,q₂))`:
     `pedoeForm(T₁, T₂) - 4*c₁*q₁*c₂*q₂ = 2*(c₁*p₂ - c₂*p₁)^2 + 2*(c₁*q₂ - c₂*q₁)^2 ≥ 0`,
     with exact biconditional equality iff `c₁*p₂ = c₂*p₁ ∧ c₁*q₂ = c₂*q₁` (direct similarity!). -/
